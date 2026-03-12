@@ -166,6 +166,7 @@ export default function DoctorDashboard({ profile }) {
   }, []);
 
   const patientOptions = patients.map((patient) => ({ id: patient.id, name: patient.name, token: patient.qr_token }));
+  const latestPatientNames = patientOptions.slice(0, 4);
 
   const refreshPatients = async () => {
     const result = await api.getPatients();
@@ -257,6 +258,29 @@ export default function DoctorDashboard({ profile }) {
       <section className="card section-card">
         <div className="section-heading">
           <div>
+            <p className="eyebrow">Consultation Flow</p>
+            <h2>Fast lane for patient handling</h2>
+          </div>
+        </div>
+        <div className="timeline-strip">
+          <article>
+            <strong>1. Intake</strong>
+            <p className="muted">Register a new patient and auto-generate their smart card.</p>
+          </article>
+          <article>
+            <strong>2. Access</strong>
+            <p className="muted">Scan camera/image QR or paste token for instant history.</p>
+          </article>
+          <article>
+            <strong>3. Treat</strong>
+            <p className="muted">Log diagnosis, prescription, and treatment notes in one pass.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="card section-card">
+        <div className="section-heading">
+          <div>
             <p className="eyebrow">Accessibility Mode</p>
             <h2>Quick command roster</h2>
           </div>
@@ -267,6 +291,37 @@ export default function DoctorDashboard({ profile }) {
               {patient.name}
             </button>
           ))}
+        </div>
+      </section>
+
+      <section className="card section-card">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Live Panel</p>
+            <h2>Today&apos;s quick view</h2>
+          </div>
+        </div>
+        <div className="spotlight-grid">
+          <article className="spotlight-card">
+            <p className="muted">Active patient context</p>
+            <h3>{activeRecord?.patient?.name || "No patient selected"}</h3>
+            <p className="muted">Use scan or command roster to open a profile.</p>
+          </article>
+          <article className="spotlight-card">
+            <p className="muted">Voice assistant</p>
+            <h3>{voiceEnabled ? "Listening" : "Standby"}</h3>
+            <p className="muted">Optimized for quick search by first or last name.</p>
+          </article>
+          <article className="spotlight-card">
+            <p className="muted">Recent roster</p>
+            <div className="quick-list">
+              {latestPatientNames.length ? (
+                latestPatientNames.map((patient) => <span key={patient.id}>{patient.name}</span>)
+              ) : (
+                <span>No patients yet</span>
+              )}
+            </div>
+          </article>
         </div>
       </section>
 

@@ -16,60 +16,98 @@ const initialLogin = {
 function LoginScreen({ onLogin, error }) {
   const [credentials, setCredentials] = useState(initialLogin);
 
+  const useDemo = (username) => {
+    setCredentials({ username, password: "Health@123" });
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     await onLogin(credentials);
   };
 
   return (
-    <div className="hero-shell">
-      <section className="hero-panel">
-        <p className="eyebrow">National Health Grid</p>
-        <h1>Smart Healthcare History & Disease Surveillance System</h1>
-        <p className="hero-copy">
-          Centralized patient history, QR health cards, emergency access, and live outbreak analytics in one operational dashboard.
-        </p>
-        <div className="hero-metrics">
+    <div className="landing-shell">
+      <header className="landing-topbar card">
+        <div className="brand-headline">
+          <img src="/sehatlink-logo.png" alt="SehatLink logo" className="brand-logo" onError={(event) => { event.currentTarget.style.display = "none"; }} />
           <div>
-            <strong>3</strong>
-            <span>Role-aware workspaces</span>
-          </div>
-          <div>
-            <strong>1 scan</strong>
-            <span>Emergency critical data access</span>
-          </div>
-          <div>
-            <strong>Live</strong>
-            <span>Disease trend monitoring</span>
+          <p className="eyebrow">National Health Network</p>
+            <h1>SehatLink Command Center</h1>
           </div>
         </div>
-      </section>
+        <span className="landing-status">Secure Access Enabled</span>
+      </header>
 
-      <section className="auth-panel card">
-        <h2>Sign In</h2>
-        <p className="muted">Use a role-specific account to enter the system.</p>
-        <form className="stack-form" onSubmit={submit}>
-          <label>
-            Username
-            <input
-              value={credentials.username}
-              onChange={(event) => setCredentials((current) => ({ ...current, username: event.target.value }))}
-              placeholder="doctor.mumbai"
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              value={credentials.password}
-              onChange={(event) => setCredentials((current) => ({ ...current, password: event.target.value }))}
-              placeholder="At least 8 characters"
-            />
-          </label>
-          <button type="submit">Open Dashboard</button>
-          {error ? <p className="error-text">{error}</p> : null}
-        </form>
-      </section>
+      <div className="landing-grid">
+        <section className="landing-visual card">
+          <p className="eyebrow">Unified Clinical Platform</p>
+          <h2>Smart Healthcare History and Disease Surveillance</h2>
+          <p className="hero-copy">
+            Track patient profiles, emergency data, and outbreak intelligence in one connected system for doctors, patients, and command admins.
+          </p>
+
+          <div className="hero-metrics">
+            <div>
+              <strong>3 Roles</strong>
+              <span>Admin, doctor, patient workspaces</span>
+            </div>
+            <div>
+              <strong>Instant QR</strong>
+              <span>One-scan health card retrieval</span>
+            </div>
+            <div>
+              <strong>Live Signals</strong>
+              <span>Disease trend and hotspot analytics</span>
+            </div>
+          </div>
+
+          <div className="preview-panel">
+            <article>
+              <span>Emergency Access</span>
+              <strong>&lt; 8 seconds</strong>
+            </article>
+            <article>
+              <span>Clinical Continuity</span>
+              <strong>100% digital record flow</strong>
+            </article>
+          </div>
+        </section>
+
+        <section className="landing-auth card">
+          <h2>Sign In</h2>
+          <p className="muted">Use a role-specific account to enter the system.</p>
+
+          <div className="demo-row">
+            <button type="button" className="secondary-button" onClick={() => useDemo("admin.command")}>Admin Demo</button>
+            <button type="button" className="secondary-button" onClick={() => useDemo("doctor.mumbai")}>Doctor Demo</button>
+            <button type="button" className="secondary-button" onClick={() => useDemo("patient.aarav")}>Patient Demo</button>
+          </div>
+
+          <form className="stack-form" onSubmit={submit}>
+            <label>
+              Username
+              <input
+                value={credentials.username}
+                onChange={(event) => setCredentials((current) => ({ ...current, username: event.target.value }))}
+                placeholder="doctor.mumbai"
+                required
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                value={credentials.password}
+                onChange={(event) => setCredentials((current) => ({ ...current, password: event.target.value }))}
+                placeholder="Health@123"
+                required
+              />
+            </label>
+            <button type="submit">Open Dashboard</button>
+            {error ? <p className="error-text">{error}</p> : null}
+          </form>
+        </section>
+      </div>
     </div>
   );
 }

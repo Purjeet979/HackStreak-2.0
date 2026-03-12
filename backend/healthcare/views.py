@@ -1,17 +1,20 @@
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import DiseaseAnalytics, Doctor, MedicalRecord, Patient
-from .permissions import IsAdminOrDoctorRole, IsAdminRole
+from .models import DiseaseAnalytics, Doctor, MedicalRecord, Patient, PatientNote
+from .permissions import IsAdminOrDoctorRole, IsAdminRole, IsPatientRole
 from .serializers import (
     DiseaseAnalyticsSerializer,
     LoginSerializer,
     MedicalRecordSerializer,
+    PatientNoteSerializer,
     PatientSerializer,
+    PatientSelfUpdateSerializer,
     RegisterSerializer,
     UserSerializer,
 )
@@ -85,8 +88,16 @@ class PatientListCreateView(generics.ListCreateAPIView):
         return [permissions.IsAuthenticated()]
 
 
-class PatientDetailView(generics.RetrieveAPIView):
+class PatientDetailView(generics.RetrieveUpdateAPIView):
     serializer_class = PatientSerializer
+
+    def get_permissions(self):
+        return [permissions.IsAuthenticated()]
+
+    def get_serializer_class(self):
+        if self.request.method in {"PUT", "PATCH"} and self.request.user.role == "patient":
+            return PatientSelfUpdateSerializer
+        return PatientSerializer
 
     def get_queryset(self):
         queryset = Patient.objects.select_related("user").all()
@@ -139,6 +150,30 @@ class MedicalRecordListCreateView(generics.ListCreateAPIView):
             doctor = Doctor.objects.get(id=self.request.data.get("doctor"))
         record = serializer.save(doctor=doctor)
         update_disease_analytics(record.patient.location, record.diagnosis, record.visit_date)
+
+
+class PatientNoteListCreateView(generics.ListCreateAPIView):
+    serializer_class = PatientNoteSerializer
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsPatientRole()]
+        return [permissions.IsAuthenticated()]
+
+    def get_queryset(self):
+        queryset = PatientNote.objects.select_related("patient").all()
+        if self.request.user.role == "patient" and hasattr(self.request.user, "patient_profile"):
+            return queryset.filter(patient=self.request.user.patient_profile)
+
+        patient_id = self.request.query_params.get("patient_id")
+        if patient_id:
+            queryset = queryset.filter(patient_id=patient_id)
+        return queryset
+
+    def perform_create(self, serializer):
+        if not hasattr(self.request.user, "patient_profile"):
+            raise PermissionDenied("Patient profile not found.")
+        serializer.save(patient=self.request.user.patient_profile)
 
 
 class DiseaseAnalyticsView(APIView):

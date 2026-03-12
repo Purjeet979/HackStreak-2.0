@@ -2,7 +2,7 @@ from django.contrib.auth import authenticate
 from rest_framework import serializers
 from rest_framework.authtoken.models import Token
 
-from .models import DiseaseAnalytics, Doctor, MedicalRecord, Patient, User
+from .models import DiseaseAnalytics, Doctor, MedicalRecord, Patient, PatientNote, User
 from .services import build_qr_payload, create_qr_code_data_uri
 
 
@@ -60,6 +60,12 @@ class PatientSerializer(serializers.ModelSerializer):
         return create_qr_code_data_uri(payload)
 
 
+class PatientSelfUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Patient
+        fields = ["location", "allergies", "disease_history", "emergency_contact"]
+
+
 class MedicalRecordSerializer(serializers.ModelSerializer):
     doctor_name = serializers.CharField(source="doctor.name", read_only=True)
 
@@ -77,6 +83,13 @@ class MedicalRecordSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = ["doctor", "created_at"]
+
+
+class PatientNoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PatientNote
+        fields = ["id", "patient", "diagnosis", "prescription", "note", "logged_date", "created_at"]
+        read_only_fields = ["patient", "created_at"]
 
 
 class DiseaseAnalyticsSerializer(serializers.ModelSerializer):

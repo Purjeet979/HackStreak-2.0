@@ -67,6 +67,21 @@ class MedicalRecord(models.Model):
         return f"{self.patient.name} - {self.diagnosis}"
 
 
+class PatientNote(models.Model):
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name="patient_notes")
+    diagnosis = models.CharField(max_length=255)
+    prescription = models.TextField(blank=True)
+    note = models.TextField(blank=True)
+    logged_date = models.DateField(default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-logged_date", "-created_at"]
+
+    def __str__(self):
+        return f"{self.patient.name} - self note - {self.diagnosis}"
+
+
 class DiseaseAnalytics(models.Model):
     disease = models.CharField(max_length=255)
     location = models.CharField(max_length=255)

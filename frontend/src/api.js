@@ -12,10 +12,15 @@ async function request(path, options = {}) {
     headers.Authorization = `Token ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error("Unable to reach backend API. Start Django server at http://localhost:8000.");
+  }
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({ detail: "Request failed" }));
@@ -32,9 +37,12 @@ export const api = {
   getPatients: () => request("/patients"),
   createPatient: (payload) => request("/patients", { method: "POST", body: JSON.stringify(payload) }),
   getPatient: (id) => request(`/patients/${id}`),
+  updatePatient: (id, payload) => request(`/patients/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
   getPatientByToken: (token) => request(`/patient/${token}`),
   getRecords: (patientId) => request(patientId ? `/records?patient_id=${patientId}` : "/records"),
   createRecord: (payload) => request("/records", { method: "POST", body: JSON.stringify(payload) }),
+  getPatientNotes: () => request("/patient-notes"),
+  createPatientNote: (payload) => request("/patient-notes", { method: "POST", body: JSON.stringify(payload) }),
   getDiseaseAnalytics: () => request("/analytics/diseases"),
   getLocationAnalytics: () => request("/analytics/locations"),
   getPredictions: () => request("/analytics/predictions"),
